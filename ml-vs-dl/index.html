@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML or Deep Learning? · Kuldeep Singh</title>
+<meta name="description" content="A plain-language chooser for teams deciding between classic machine learning and deep learning, built on two worked examples: customer churn and face recognition.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px;margin:22px 0 10px}
+.lab h4{margin:0 0 10px;font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.sl{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;align-items:center;gap:10px;margin-bottom:12px;font-size:14.5px}
+@media (max-width:560px){.sl{grid-template-columns:minmax(0,1fr) 56px}.sl label{grid-column:1/-1}}
+.sl output{font:500 13px "JetBrains Mono",monospace;text-align:right;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.users{display:flex;align-items:flex-end;gap:4px;height:130px;margin:6px 0 4px;padding:8px 8px 0;border-radius:12px;background:var(--bg2);border:1px solid var(--line)}
+.users i{flex:1;min-width:0;border-radius:4px 4px 0 0;background:var(--accent2);transition:height .2s ease}
+.users i.big{background:var(--accent)}
+.cap{font:500 11px "JetBrains Mono",monospace;color:var(--muted);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+@media (max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}}
+.st{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2)}
+.st b{display:block;font:600 24px Fraunces,Georgia,serif;letter-spacing:-.01em}
+.st span{font-size:13px;color:var(--muted)}
+.st.hot b{color:var(--accent)}
+.log{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);font-size:14.5px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+@media (max-width:640px){.row2{grid-template-columns:minmax(0,1fr)}}
+.gauge{margin:6px 0 4px}
+.gauge .t{position:relative;height:26px;border-radius:13px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.gauge .t i{position:absolute;left:0;top:0;bottom:0;border-radius:13px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .35s cubic-bezier(.2,.7,.2,1)}
+.gauge .n{display:flex;justify-content:space-between;font:500 12px "JetBrains Mono",monospace;color:var(--muted);margin-top:6px}
+.big-n{font:600 38px Fraunces,Georgia,serif;letter-spacing:-.02em;color:var(--accent);line-height:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:transform .2s,border-color .2s}
+.tabs button:hover{transform:translateY(-2px);border-color:var(--accent)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 56px;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+@media (max-width:560px){.bar{grid-template-columns:minmax(0,1fr) 56px}.bar>span:first-child{grid-column:1/-1}}
+.bar .t{height:14px;border-radius:7px;background:var(--bg2);border:1px solid var(--line);overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--accent2);transition:width .45s cubic-bezier(.2,.7,.2,1)}
+.bar .t i.warm{background:var(--accent)}
+.bar output{font:500 13px "JetBrains Mono",monospace;text-align:right;color:var(--muted)}
+.checks{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 20px}
+.checks th,.checks td{text-align:left;padding:12px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.checks th{font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.checks td:first-child{font-weight:600;white-space:nowrap}
+@media (max-width:700px){.checks,.checks tbody,.checks tr,.checks td{display:block;width:100%}.checks thead{display:none}.checks tr{padding:12px 0;border-bottom:1px solid var(--line)}.checks td{border:0;padding:3px 0}.checks td:first-child{white-space:normal;font-size:16px}}
+.hero-viz{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:22px}
+.hero-viz svg{width:100%;height:auto;display:block}
+.src-list{font-size:14px;color:var(--muted);padding-left:18px}
+.src-list li{margin:8px 0}
+.src-list a{color:var(--accent2)}
+.next{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:40px 0 0}
+.next a{font-weight:600;text-decoration:none}
+
+.pick{display:grid;gap:16px;margin-bottom:10px}
+.pick .grp>span{display:block;font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:8px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media (max-width:640px){.vs{grid-template-columns:minmax(0,1fr)}}
+.card{border:1px solid var(--line);border-radius:14px;background:var(--bg2);padding:16px}
+.card h4{margin:0 0 8px;font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.cells{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.cells i{font:500 12px "JetBrains Mono",monospace;font-style:normal;padding:6px 9px;border-radius:8px;border:1px solid var(--line);background:var(--surface)}
+.pix{display:grid;grid-template-columns:repeat(16,1fr);gap:2px;margin:8px 0}
+.pix i{aspect-ratio:1;border-radius:2px;background:var(--accent2)}
+.reasons{margin:12px 0 0;padding-left:18px;font-size:14.5px}
+.reasons li{margin:6px 0}
+
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../index.html"><span class="mono">KS</span>Kuldeep Singh</a>
+    <nav><a href="../index.html">Portfolio</a><a href="#input">Input</a><a href="#chooser">Chooser</a><a href="#cases">Cases</a><a href="#checks">Checklist</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <canvas id="mesh" aria-hidden="true"></canvas>
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i></i>Artifact 5 · Choosing the right tool</span>
+        <h1>Machine learning or deep learning? <em>Start with your data</em></h1>
+        <p class="lede">When a team says "let's use AI," someone has to pick the kind. I wrote a report for AIML-500 comparing classic machine learning with deep learning on two real examples. This page turns it into a chooser for the person who has to make that call and doesn't have time to read a report.</p>
+        <div class="byline">
+          <span class="chip"><b>For</b> product managers and founders scoping an AI feature</span>
+          <span class="chip"><b>Built with</b> HTML, CSS and JavaScript</span>
+          <span class="chip"><b>Started as</b> my AIML-500 report 2.3</span>
+        </div>
+      </div>
+      <div class="hero-viz">
+        <svg viewBox="0 0 420 250" role="img" aria-label="Two examples on a log scale: 3,672 customers who left, 50,000 customers in the churn data, and 4,000,000 photos used to train DeepFace">
+          <g font-family="Inter" font-size="13" fill="var(--muted)">
+            <text x="20" y="28" font-weight="600" fill="var(--ink)">Two problems, very different data</text>
+            <text x="20" y="62">Customers who left</text>
+            <text x="20" y="112">Customers in the churn data</text>
+            <text x="20" y="162">Photos used to train DeepFace</text>
+          </g>
+          <rect x="20" y="68" width="300" height="16" rx="8" fill="var(--bg2)" stroke="var(--line)"/><rect x="20" y="68" width="153" height="16" rx="8" fill="var(--accent2)"/>
+          <rect x="20" y="118" width="300" height="16" rx="8" fill="var(--bg2)" stroke="var(--line)"/><rect x="20" y="118" width="201" height="16" rx="8" fill="var(--accent2)"/>
+          <rect x="20" y="168" width="300" height="16" rx="8" fill="var(--bg2)" stroke="var(--line)"/><rect x="20" y="168" width="282" height="16" rx="8" fill="var(--accent)"/>
+          <g font-family="JetBrains Mono" font-size="13" font-weight="500" fill="var(--ink)"><text x="330" y="81">3,672</text><text x="330" y="131">50,000</text><text x="330" y="181">4,000,000</text></g>
+          <text x="20" y="222" font-family="Inter" font-size="12" fill="var(--muted)">Log scale: each step to the right is a tenfold jump in size.</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap narrow">
+    <section class="reveal">
+      <div class="sec-head"><span class="num">00</span><h2>The idea in one minute</h2></div>
+      <p>Machine learning (ML) and deep learning (DL) both learn from examples. They differ in three ways our course names: who picks the features, how much data and computing power they need, and how complicated the model is. For a team, that comes down to three questions. What does your input look like? How many labeled examples do you have? Do you have to explain each answer to someone?</p>
+    </section>
+
+    <section id="input" class="reveal">
+      <div class="sec-head"><span class="num">01</span><h2>What the model actually receives</h2></div>
+      <p>The first question is the input. A customer record is a handful of numbers that a person already chose because they matter. A photo is a block of pixels with no column that says "nose shape." The first is where classic ML works well. The second is where deep learning learns the features for itself.</p>
+      <div class="vs">
+        <div class="card"><h4>A customer record</h4>
+          <div class="cells"><i>age: 41</i><i>contract: 12 mo</i><i>monthly: $65</i></div>
+          <p style="margin:6px 0 0;font-size:14.5px">Three columns an analyst picked. The lesson uses these same three. Nothing is hidden for a network to find.</p></div>
+        <div class="card"><h4>A photo (16 &times; 16 sketch)</h4>
+          <div class="pix" id="pix" aria-hidden="true"></div>
+          <p style="margin:6px 0 0;font-size:14.5px">A 640 &times; 480 color photo is 921,600 numbers (640 &times; 480 &times; 3). Nobody writes the rules for that by hand.</p></div>
+      </div>
+    </section>
+
+    <section id="chooser" class="reveal">
+      <div class="sec-head"><span class="num">02</span><h2>Try the chooser</h2></div>
+      <p>Set your situation and see which approach fits better. The scoring is my own rule of thumb, built from the three differences in the lesson. It is a starting point for a conversation, not a published formula.</p>
+      <div class="lab">
+        <div class="pick">
+          <div class="grp"><span>What is your input?</span>
+            <div class="tabs" role="group" aria-label="Input type"><button id="in-table" aria-pressed="true">A table of columns</button><button id="in-raw" aria-pressed="false">Raw photos, text or audio</button></div></div>
+          <div class="grp"><span>Must you explain each answer?</span>
+            <div class="tabs" role="group" aria-label="Explanation needed"><button id="ex-yes" aria-pressed="true">Yes, a person acts on it</button><button id="ex-no" aria-pressed="false">No, only accuracy matters</button></div></div>
+          <div class="sl"><label for="n">Labeled examples</label><input id="n" type="range" min="3" max="7" step="0.05" value="4.7"><output for="n"></output></div>
+        </div>
+        <div class="bar"><span>Classic ML fit</span><div class="t"><i id="mlbar" style="width:50%"></i></div><output id="mlout"></output></div>
+        <div class="bar"><span>Deep learning fit</span><div class="t"><i class="warm" id="dlbar" style="width:50%"></i></div><output id="dlout"></output></div>
+        <div class="log" id="verdict"></div>
+        <ul class="reasons" id="reasons"></ul>
+      </div>
+      <p>The default setting matches the churn example in my report. Switch the input to raw media, drop the explanation requirement and slide the examples up to a few million, and you are at the face recognition example. Try the middle too. With raw photos and only a couple of thousand examples, the two scores come out close, which matches the lesson's point that deep learning needs a lot of data.</p>
+    </section>
+
+    <section id="cases" class="reveal">
+      <div class="sec-head"><span class="num">03</span><h2>The two cases behind it</h2></div>
+      <div class="lab">
+        <div class="tabs" role="group" aria-label="Choose a case">
+          <button id="c-churn" aria-pressed="true">Customer churn</button>
+          <button id="c-face" aria-pressed="false">Face recognition</button>
+        </div>
+        <div class="stats" id="cstats"></div>
+        <div class="log" id="cnote"></div>
+      </div>
+      <p>The churn numbers come from the 2009 KDD Cup, where Orange released data on 50,000 training customers. Only about 7.3% left, so the model had to find a small group inside a large one. Grinsztajn and colleagues (2022) tested many models on tabular data and found that tree-based models still beat deep learning on medium-sized datasets of about 10,000 samples.</p>
+      <p>DeepFace was published by Facebook researchers in 2014. It reached 97.35% accuracy on a standard benchmark, close to human performance, and it was trained on four million photos of more than 4,000 people.</p>
+      <p>A good fit is not the same as a safe one. In November 2021 Facebook announced it would shut down its Face Recognition system and delete the face templates of more than a billion people, citing the lack of clear rules from regulators. So the last question on any list should be whether you should build it at all.</p>
+    </section>
+
+    <section id="checks" class="reveal">
+      <div class="sec-head"><span class="num">04</span><h2>A checklist for your next scoping meeting</h2></div>
+      <table class="checks">
+        <thead><tr><th>Question</th><th>Leans classic ML</th><th>Leans deep learning</th></tr></thead>
+        <tbody>
+          <tr><td>What is the input?</td><td>A table of meaningful columns</td><td>Raw images, text or audio</td></tr>
+          <tr><td>Who picks the features?</td><td>A person can name them</td><td>Too complicated to write by hand</td></tr>
+          <tr><td>How much data?</td><td>Thousands to tens of thousands of rows</td><td>Millions of examples</td></tr>
+          <tr><td>Must you explain it?</td><td>Yes, someone acts on each answer</td><td>Accuracy matters more than the reason</td></tr>
+          <tr><td>How often do you retrain?</td><td>Monthly, on an ordinary computer</td><td>Rarely, on heavy hardware</td></tr>
+          <tr><td>Should you build it?</td><td colspan="2">Ask this last, and ask it for both. A fit on paper says nothing about the risk of deploying it.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="reveal">
+      <div class="sec-head"><span class="num">05</span><h2>How I adapted it for this audience</h2></div>
+      <ul class="learn">
+        <li>The report was written for an instructor and cited the lesson in every section. This page is for a manager, so it starts with what the model receives and ends with a checklist.</li>
+        <li>I cut most of the comparison prose and let readers set their own situation before reading the reasoning.</li>
+        <li>I kept every figure from the report and reread the cited sources for the numbers, so nothing on the page is rounder than the source.</li>
+        <li>I added the Facebook shutdown to the main text instead of leaving it as a footnote, because a manager needs that question before the technical ones.</li>
+      </ul>
+    </section>
+
+    <section id="info" class="reveal">
+      <div class="sec-head"><span class="num">i</span><h2>Artifact information</h2></div>
+      <dl class="info"><div><dt>Artifact title</dt><dd>Machine Learning or Deep Learning? Start With Your Data</dd></div><div><dt>Introduction</dt><dd>Teams choosing an AI approach often default to the newest one. This page helps a non-specialist pick the right kind of model using two real examples.</dd></div><div><dt>Description</dt><dd>An interactive chooser based on three questions: what the input looks like, how many labeled examples exist, and whether answers must be explained. It is backed by two worked cases, customer churn and face recognition, and a checklist for scoping meetings.</dd></div><div><dt>Objective</dt><dd>Give product managers and founders a quick, honest way to decide between classic machine learning and deep learning, and a reminder to ask whether to build at all.</dd></div><div><dt>Process</dt><dd>It started as my 2.3 report. I kept the two cases and the three differences from the lesson, rechecked every figure against its source, and replaced the long comparison with a chooser and a checklist.</dd></div><div><dt>Tools and tech used</dt><dd>HTML, CSS, JavaScript and SVG. I used Claude (Anthropic) to help draft the text.</dd></div><div><dt>Unique value</dt><dd>It ties a simple chooser to two documented cases with real numbers, and it says plainly that the scoring is my rule of thumb.</dd></div><div><dt>Relevance</dt><dd>Teams scoping an AI feature can use the checklist before spending on data or compute.</dd></div><div><dt>References</dt><dd>Grinsztajn et al. (2022); Guyon et al. (2009); Pesenti (2021); Taigman et al. (2014). Full citations are in the sources list on the page.</dd></div></dl>
+    </section>
+
+    <section id="learned" class="reveal">
+      <div class="sec-head"><span class="num">06</span><h2>What I took from it</h2></div>
+      <ul class="learn">
+        <li>The input type decides more than anything else. Once I looked at what the model would receive, most of the choice was already made.</li>
+        <li>The chooser is a simple scoring rule. Real projects add budget, team skills and regulation, which I left out on purpose.</li>
+        <li>Deep learning is the stronger tool for raw media, and it is not the default for every table. The study on tabular data surprised me when I first read it.</li>
+        <li>Next I'd show this to a non-technical teammate and see which of the three questions they can't answer about their own project.</li>
+      </ul>
+      <h3 style="margin-top:30px">Sources</h3>
+      <ol class="src-list">
+        <li>Grinsztajn, L., Oyallon, E., &amp; Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? <i>Advances in Neural Information Processing Systems, 35</i> (Datasets and Benchmarks Track). <a href="https://arxiv.org/abs/2207.08815">arxiv.org/abs/2207.08815</a></li>
+        <li>Guyon, I., Lemaire, V., Boull&eacute;, M., Dror, G., &amp; Vogel, D. (2009). Analysis of the KDD Cup 2009: Fast scoring on a large Orange customer database. <i>Proceedings of Machine Learning Research, 7</i>, 1-22. <a href="https://proceedings.mlr.press/v7/guyon09.html">proceedings.mlr.press/v7/guyon09</a></li>
+        <li>Pesenti, J. (2021, November 2). An update on our use of face recognition. Meta. <a href="https://about.fb.com/news/2021/11/update-on-use-of-face-recognition/">about.fb.com/news/2021/11/update-on-use-of-face-recognition</a></li>
+        <li>Taigman, Y., Yang, M., Ranzato, M., &amp; Wolf, L. (2014). DeepFace: Closing the gap to human-level performance in face verification. <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition</i>, 1701-1708. <a href="https://openaccess.thecvf.com/content_cvpr_2014/html/Taigman_DeepFace_Closing_the_2014_CVPR_paper.html">openaccess.thecvf.com (DeepFace)</a></li>
+      </ol>
+      <div class="next"><a href="../ai-bias/index.html">&larr; Artifact 4: Where Bias Hides</a><a href="../index.html">Back to the portfolio &rarr;</a></div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap narrow">
+    Built by Kuldeep Singh from his AIML-500 Machine Learning Fundamentals report (instructor: Dr. Sandra Kay Metzger) at Indiana Wesleyan University, fall 2026.
+  </div>
+</footer>
+<script src="../assets/site.js"></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var raw=false,explain=true;
+/* pixel sketch */
+var px='';for(var k=0;k<256;k++){var x=k%16,y=Math.floor(k/16),d=Math.sqrt((x-7.5)*(x-7.5)+(y-7.5)*(y-7.5));px+='<i style="opacity:'+(0.25+0.75*Math.abs(Math.sin(d*0.9+x*0.15)))+'"></i>'}
+$('pix').innerHTML=px;
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)))}
+function fmt(n){return Math.round(n).toLocaleString('en-US')}
+function choose(){
+  var lg=+$('n').value,n=parseFloat(Math.pow(10,lg).toPrecision(2));
+  $('n').nextElementSibling.textContent=n>=1e6?(n/1e6).toFixed(1)+'M':fmt(n);
+  $('in-table').setAttribute('aria-pressed',!raw);$('in-raw').setAttribute('aria-pressed',raw);
+  $('ex-yes').setAttribute('aria-pressed',explain);$('ex-no').setAttribute('aria-pressed',!explain);
+  var dl=(raw?50:10)+(lg-3)/4*40-(explain?20:0);
+  var ml=(raw?15:50)+(n<1e5?25:n<1e6?15:5)+(explain?25:10);
+  dl=clamp(dl);ml=clamp(ml);
+  $('mlbar').style.width=ml+'%';$('dlbar').style.width=dl+'%';$('mlout').textContent=ml;$('dlout').textContent=dl;
+  var diff=ml-dl,v;
+  if(Math.abs(diff)<10)v='Close call. Your answers do not clearly favor either one, so I would test a simple model first and see whether it is good enough.';
+  else if(diff>0)v=(n>=1e6&&!explain)?'Classic machine learning still leads for a table, but with this much data it is worth testing a deep model against it.':'Classic machine learning fits better here. It is easier to explain and cheaper to train, and your data size suits it.';
+  else v='Deep learning fits better here. The input and the amount of data are where deep networks do best.';
+  $('verdict').textContent=v;
+  var r=[];
+  r.push(raw?'Raw photos, text or audio have no ready-made columns, so a network that learns its own features has the advantage.':'Your features are already columns a person can name, so there is little for a deep network to discover.');
+  r.push(n<1e5?fmt(n)+' examples is modest. A deep network can memorize a set this small instead of learning a rule that holds for new cases.':n<1e6?'About '+fmt(n)+' examples is enough for classic models and borderline for deep ones.':'Millions of examples is the scale deep networks usually need.');
+  r.push(explain?'You need to say why each answer came out that way, and simpler models are much easier to explain.':'With no one asking why, the loss of explainability costs you less.');
+  $('reasons').innerHTML=r.map(function(t){return '<li>'+t+'</li>'}).join('');
+}
+$('in-table').addEventListener('click',function(){raw=false;choose()});$('in-raw').addEventListener('click',function(){raw=true;choose()});
+$('ex-yes').addEventListener('click',function(){explain=true;choose()});$('ex-no').addEventListener('click',function(){explain=false;choose()});
+$('n').addEventListener('input',choose);choose();
+/* cases */
+var cases={
+ churn:{s:[['50,000','training customers (KDD Cup 2009)'],['7.3%','left, 3,672 of 50,000'],['Classic ML','the better fit']],
+  n:'Features are easy to pick, the data is modest, retention teams need to know why a customer was flagged, and models like logistic regression or decision trees retrain quickly on an ordinary computer. A deep network would likely memorize the few thousand who left.'},
+ face:{s:[['4,000,000','photos in DeepFace training'],['97.35%','accuracy on a standard benchmark'],['Deep learning','the better fit']],
+  n:'The input is raw pixels. Faces change with pose, light and age, and a person cannot write rules for every case. A network learns edges, then textures, then facial features, layer by layer. Hand-picked measurements like eye spacing break when the head turns.'}
+};
+function showCase(k){
+  $('c-churn').setAttribute('aria-pressed',k==='churn');$('c-face').setAttribute('aria-pressed',k==='face');
+  var c=cases[k];$('cstats').innerHTML=c.s.map(function(x,i){return '<div class="st'+(i===2?' hot':'')+'"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('');
+  $('cnote').textContent=c.n;
+}
+$('c-churn').addEventListener('click',function(){showCase('churn')});$('c-face').addEventListener('click',function(){showCase('face')});showCase('churn');
+})();
+</script>
+</body>
+</html>
